@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task Manager Home</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Firebase v8 scripts (classic version) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+    <!-- Your config and logic -->
+    <script src="firebase-config.js"></script>
+    <script src="firebase-login.js"></script>
+</head>
+<body>
+    <div class="overlay">
+        <h2>Welcome to Task Manager</h2>
+        <p>Logged in as: <span id="user-name">Checking...</span></p>
+
+        <!-- Auth Controls -->
+        <button onclick="googleLogin()">Login with Google</button>
+        <button onclick="googleLogout()">Logout</button>
+        <br><br>
+
+        <!-- Navigation Buttons -->
+        <a href="create-board.html"><button>Create Board</button></a>
+        <a href="add-task.html"><button>Add Task</button></a>
+        <a href="board.html"><button>View Boards</button></a>
+    </div>
+
+    <!-- Auth state watcher -->
+    <script>
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                console.log("User logged in:", user.email);
+                document.getElementById("user-name").innerText = user.displayName || user.email;
+            } else {
+                console.log("No user logged in.");
+                document.getElementById("user-name").innerText = "Not signed in";
+            }
+        });
+    </script>
+</body>
+</html>

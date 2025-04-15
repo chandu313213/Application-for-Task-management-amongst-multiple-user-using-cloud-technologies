@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Your Boards</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Firebase (v8) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <script src="firebase-config.js"></script>
+    <script src="firebase-login.js"></script>
+</head>
+<body>
+    <div class="overlay">
+        <h2>Your Task Boards</h2>
+        <ul id="board-list"></ul>
+        <br>
+        <a href="index.html"><button>Back</button></a>
+    </div>
+
+    <script>
+        const db = firebase.firestore();
+        let user;
+
+        firebase.auth().onAuthStateChanged(u => {
+            if (!u) {
+                window.location.href = "index.html";
+            } else {
+                user = u;
+                loadBoards();
+            }
+        });
+
+        function loadBoards() {
+            db.collection("boards")
+              .where("users", "array-contains", user.uid)
+              .get()
+              .then(snapshot => {
+                  const list = document.getElementById("board-list");
+                  if (snapshot.empty) {
+                      list.innerHTML = "<li>No boards found</li>";
+                      return;
+                  }
+
+                  snapshot.forEach(doc => {
+                      const li = document.createElement("li");
+                      li.textContent = doc.data().name;
+                      list.appendChild(li);
+                  });
+              })
+              .catch(err => {
+                  console.error("Failed to load boards:", err);
+              });
+        }
+    </script>
+</body>
+</html>

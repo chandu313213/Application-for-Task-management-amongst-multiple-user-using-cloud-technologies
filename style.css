@@ -1,0 +1,45 @@
+body {
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    padding: 0;
+    background: url('assets/d2.jpg') no-repeat center center fixed;
+    background-size: cover;
+    color: white;
+}
+
+body.index-page {
+    background-image: url('assets/d1.jpg');
+}
+
+.overlay {
+    background-color: rgba(0, 0, 0, 0.75);
+    padding: 30px;
+    margin: 50px auto;
+    border-radius: 12px;
+    max-width: 600px;
+    box-shadow: 0 0 15px rgba(255,255,255,0.2);
+}
+
+input, select, button {
+    padding: 10px;
+    margin: 10px 0;
+    width: 100%;
+    border: none;
+    border-radius: 6px;
+}
+
+button {
+    background-color: #ffcc00;
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+h2, h3 {
+    text-align: center;
+}
+
+a {
+    color: #ffcc00;
+    text-decoration: none;
+}

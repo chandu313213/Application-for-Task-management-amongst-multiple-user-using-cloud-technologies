@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Task</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- ✅ Firebase v8 SDKs (classic script-based setup) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <!-- ✅ Your Firebase config and auth logic -->
+    <script src="firebase-config.js"></script>
+    <script src="firebase-login.js"></script>
+</head>
+<body>
+    <div class="overlay">
+        <h2>Add Task</h2>
+        <select id="board-select"><option value="">Select Board</option></select>
+        <input type="text" id="task-title" placeholder="Task Title">
+        <input type="date" id="task-date">
+        <button onclick="addTask()">Add Task</button>
+    </div>
+
+    <script>
+        const db = firebase.firestore();
+        let user;
+
+        firebase.auth().onAuthStateChanged(u => {
+            if (!u) {
+                window.location.href = "index.html";
+            } else {
+                user = u;
+                loadBoards();
+            }
+        });
+
+        function loadBoards() {
+            db.collection("boards")
+              .where("users", "array-contains", user.uid)
+              .get()
+              .then(snapshot => {
+                  const select = document.getElementById("board-select");
+                  snapshot.forEach(doc => {
+                      const opt = document.createElement("option");
+                      opt.value = doc.id;
+                      opt.textContent = doc.data().name;
+                      select.appendChild(opt);
+                  });
+              })
+              .catch(err => {
+                  console.error("Failed to load boards:", err);
+                  alert("Error loading boards. See console for details.");
+              });
+        }
+
+        function addTask() {
+            const boardId = document.getElementById("board-select").value;
+            const title = document.getElementById("task-title").value;
+            const date = document.getElementById("task-date").value;
+
+            if (!boardId || !title || !date) {
+                alert("Please fill all fields.");
+                return;
+            }
+
+            db.collection("boards").doc(boardId).collection("tasks").add({
+                title,
+                dueDate: date,
+                completed: false,
+                completedAt: null,
+                assignedTo: user.uid,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).then(() => {
+                alert("Task added!");
+                window.location.href = "index.html";
+            }).catch(error => {
+                console.error("Error adding task:", error);
+                alert("Failed to add task. Check console.");
+            });
+        }
+    </script>
+</body>
+</html>
